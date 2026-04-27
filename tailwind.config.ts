@@ -12,7 +12,7 @@ const config: Config = {
         "bg-primary": "var(--bg-primary)",
         "bg-secondary": "var(--bg-secondary)",
         "bg-card": "var(--bg-card)",
-        border: "var(--border)",
+        "border-base": "var(--border)",
         "text-primary": "var(--text-primary)",
         "text-muted": "var(--text-muted)",
         accent: "var(--accent)",
