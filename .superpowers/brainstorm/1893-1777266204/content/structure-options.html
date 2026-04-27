@@ -1,0 +1,106 @@
+<h2>手册结构对比</h2>
+<p class="subtitle">三种结构在实际页面上的样子</p>
+
+<div class="cards">
+
+  <div class="card" data-choice="a" onclick="toggleSelect(this)">
+    <div class="card-image" style="background:#f0f4ff;padding:12px;border-radius:8px;margin-bottom:12px">
+      <div style="display:flex;gap:8px;font-size:11px">
+        <!-- Sidebar -->
+        <div style="width:110px;background:#4f46e5;border-radius:6px;padding:8px;color:#fff">
+          <div style="font-weight:700;margin-bottom:8px;font-size:12px">📖 IT手册</div>
+          <div style="color:rgba(255,255,255,0.5);font-size:10px;margin-bottom:4px">章节</div>
+          <div style="background:rgba(255,255,255,0.2);padding:4px 6px;border-radius:4px;margin-bottom:3px">▶ 服务器维护</div>
+          <div style="padding:4px 6px;margin-bottom:3px;color:rgba(255,255,255,0.7)">▶ 网络配置</div>
+          <div style="padding:4px 6px;margin-bottom:3px;color:rgba(255,255,255,0.7)">▶ 日志排查</div>
+          <div style="padding:4px 6px;color:rgba(255,255,255,0.7)">▶ 备份恢复</div>
+        </div>
+        <!-- Content -->
+        <div style="flex:1;background:#fff;border-radius:6px;padding:10px;border:1px solid #e0e7ff">
+          <div style="font-weight:700;margin-bottom:6px;color:#111">服务器维护</div>
+          <div style="color:#6b7280;font-size:10px;margin-bottom:8px">步骤 1 / 4</div>
+          <div style="background:#f3f4f6;height:6px;border-radius:4px;margin-bottom:8px">
+            <div style="background:#4f46e5;height:6px;border-radius:4px;width:25%"></div>
+          </div>
+          <div style="background:#e0e7ff;height:40px;border-radius:4px;margin-bottom:6px;display:flex;align-items:center;justify-content:center;color:#4f46e5;font-size:10px">🖼 截图</div>
+          <div style="background:#f3f4f6;height:6px;border-radius:3px;margin-bottom:4px"></div>
+          <div style="background:#f3f4f6;height:6px;border-radius:3px;width:80%"></div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>A · 单一大手册</h3>
+      <p>左边章节目录，右边显示步骤内容，带进度条。像一本书，翻页阅读。</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="b" onclick="toggleSelect(this)">
+    <div class="card-image" style="background:#f0fdf4;padding:12px;border-radius:8px;margin-bottom:12px;font-size:11px">
+      <!-- Grid of manuals -->
+      <div style="font-weight:600;margin-bottom:8px;color:#111">所有手册</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+        <div style="background:#fff;border:2px solid #22c55e;border-radius:6px;padding:8px;cursor:pointer">
+          <div style="font-size:16px;margin-bottom:4px">🔥</div>
+          <div style="font-weight:600;margin-bottom:2px">防火墙配置</div>
+          <div style="color:#6b7280;font-size:10px">6 个步骤</div>
+        </div>
+        <div style="background:#fff;border:1px solid #e5e7eb;border-radius:6px;padding:8px;cursor:pointer">
+          <div style="font-size:16px;margin-bottom:4px">🔒</div>
+          <div style="font-weight:600;margin-bottom:2px">VPN 设置</div>
+          <div style="color:#6b7280;font-size:10px">4 个步骤</div>
+        </div>
+        <div style="background:#fff;border:1px solid #e5e7eb;border-radius:6px;padding:8px;cursor:pointer">
+          <div style="font-size:16px;margin-bottom:4px">📋</div>
+          <div style="font-weight:600;margin-bottom:2px">日志排查</div>
+          <div style="color:#6b7280;font-size:10px">8 个步骤</div>
+        </div>
+        <div style="background:#fff;border:1px solid #e5e7eb;border-radius:6px;padding:8px;cursor:pointer">
+          <div style="font-size:16px;margin-bottom:4px">💾</div>
+          <div style="font-weight:600;margin-bottom:2px">备份恢复</div>
+          <div style="color:#6b7280;font-size:10px">5 个步骤</div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>B · 多个独立手册</h3>
+      <p>首页是手册卡片列表，点进去看单个手册的完整步骤。各手册互不干扰。</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="c" onclick="toggleSelect(this)">
+    <div class="card-image" style="background:#fff7ed;padding:12px;border-radius:8px;margin-bottom:12px;font-size:11px">
+      <div style="display:flex;gap:8px">
+        <!-- Left: categories -->
+        <div style="width:90px">
+          <div style="font-weight:600;margin-bottom:6px;color:#111">分类</div>
+          <div style="background:#f97316;color:#fff;padding:4px 6px;border-radius:4px;margin-bottom:3px">🌐 网络</div>
+          <div style="background:#f3f4f6;padding:4px 6px;border-radius:4px;margin-bottom:3px;color:#374151">💻 服务器</div>
+          <div style="background:#f3f4f6;padding:4px 6px;border-radius:4px;color:#374151">🔐 安全</div>
+        </div>
+        <!-- Right: manuals in category -->
+        <div style="flex:1">
+          <div style="font-weight:600;margin-bottom:6px;color:#f97316">网络 · 3个手册</div>
+          <div style="background:#fff;border:1px solid #fed7aa;border-radius:5px;padding:6px;margin-bottom:4px;display:flex;align-items:center;gap:6px">
+            <span>🔥</span>
+            <div>
+              <div style="font-weight:600">防火墙配置</div>
+              <div style="color:#6b7280;font-size:10px">6 步骤</div>
+            </div>
+          </div>
+          <div style="background:#fff;border:1px solid #fed7aa;border-radius:5px;padding:6px;display:flex;align-items:center;gap:6px">
+            <span>🔒</span>
+            <div>
+              <div style="font-weight:600">VPN 设置</div>
+              <div style="color:#6b7280;font-size:10px">4 步骤</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>C · 分类 + 手册</h3>
+      <p>左边按大类（网络/服务器/安全）分组，右边列出该类下的手册。适合手册数量多时。</p>
+    </div>
+  </div>
+
+</div>

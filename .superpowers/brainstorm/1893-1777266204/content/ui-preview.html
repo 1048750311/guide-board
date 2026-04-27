@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0f0f1a; color: #e2e8f0; padding: 24px; }
+  h1 { font-size: 18px; color: #94a3b8; margin-bottom: 20px; letter-spacing: 0.05em; text-transform: uppercase; }
+
+  .screens { display: flex; gap: 20px; flex-wrap: wrap; }
+
+  .screen-wrap { flex: 1; min-width: 280px; }
+  .screen-label { font-size: 11px; color: #60a5fa; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; font-weight: 600; }
+  .screen { border-radius: 10px; overflow: hidden; border: 1px solid #1e293b; box-shadow: 0 4px 24px rgba(0,0,0,0.5); }
+  .screen-bar { background: #1e293b; padding: 8px 12px; display: flex; align-items: center; gap: 6px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; }
+  .screen-url { font-size: 10px; color: #475569; margin-left: 8px; font-family: monospace; }
+
+  /* ── Screen 1: Password ── */
+  .pwd-screen { background: #0d0d1a; padding: 40px 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 220px; }
+  .pwd-logo { font-size: 28px; margin-bottom: 8px; }
+  .pwd-title { font-size: 15px; font-weight: 700; color: #f1f5f9; margin-bottom: 4px; }
+  .pwd-sub { font-size: 11px; color: #475569; margin-bottom: 24px; }
+  .pwd-dots { display: flex; gap: 12px; margin-bottom: 20px; }
+  .pwd-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #334155; }
+  .pwd-dot.filled { background: #3b82f6; border-color: #3b82f6; }
+  .pwd-keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 160px; }
+  .pwd-key { background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 10px; text-align: center; font-size: 16px; font-weight: 600; color: #e2e8f0; cursor: pointer; }
+  .pwd-key:hover { background: #2d3f55; }
+  .pwd-key.zero { grid-column: 2; }
+
+  /* ── Screen 2: Manual Reader ── */
+  .reader { display: flex; min-height: 260px; }
+  .reader-sidebar { width: 160px; background: #111827; border-right: 1px solid #1e293b; padding: 12px; flex-shrink: 0; }
+  .reader-logo { font-size: 12px; font-weight: 700; color: #f1f5f9; margin-bottom: 14px; display: flex; align-items: center; gap: 6px; }
+  .reader-section-label { font-size: 9px; color: #374151; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 6px; margin-top: 10px; }
+  .reader-chapter { padding: 6px 8px; border-radius: 5px; font-size: 11px; color: #6b7280; cursor: pointer; margin-bottom: 2px; }
+  .reader-chapter.active { background: #1e3a5f; color: #60a5fa; border-left: 3px solid #3b82f6; padding-left: 5px; }
+  .reader-chapter:hover:not(.active) { background: #1f2937; color: #9ca3af; }
+  .reader-main { flex: 1; background: #0d1117; padding: 16px; overflow: hidden; }
+  .reader-breadcrumb { font-size: 10px; color: #374151; margin-bottom: 8px; }
+  .reader-h1 { font-size: 16px; font-weight: 700; color: #f1f5f9; margin-bottom: 4px; }
+  .reader-meta { font-size: 10px; color: #374151; margin-bottom: 14px; }
+  .reader-progress { background: #1e293b; height: 3px; border-radius: 2px; margin-bottom: 14px; }
+  .reader-progress-bar { background: linear-gradient(90deg, #3b82f6, #60a5fa); height: 3px; border-radius: 2px; width: 30%; }
+  .reader-img { background: #161b22; border: 1px solid #21262d; border-radius: 6px; height: 60px; display: flex; align-items: center; justify-content: center; color: #374151; font-size: 10px; margin-bottom: 10px; }
+  .reader-text { background: #161b22; height: 6px; border-radius: 3px; margin-bottom: 5px; }
+  .reader-text.w80 { width: 80%; }
+  .reader-text.w60 { width: 60%; }
+  .reader-step { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 8px; }
+  .reader-step-num { background: #1e3a5f; color: #60a5fa; width: 18px; height: 18px; border-radius: 50%; font-size: 9px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-weight: 700; }
+  .reader-step-content { flex: 1; }
+  .reader-nav-btn { display: flex; justify-content: space-between; margin-top: 12px; }
+  .btn-nav { background: #1e293b; border: 1px solid #334155; color: #94a3b8; padding: 5px 12px; border-radius: 5px; font-size: 10px; cursor: pointer; }
+  .btn-nav.primary { background: #1e3a5f; color: #60a5fa; border-color: #2d5a8e; }
+
+  /* ── Screen 3: Admin ── */
+  .admin { display: flex; min-height: 240px; }
+  .admin-sidebar { width: 160px; background: #0d1117; border-right: 1px solid #1e293b; padding: 12px; }
+  .admin-logo { font-size: 11px; font-weight: 700; color: #f97316; margin-bottom: 14px; }
+  .admin-menu { font-size: 11px; color: #6b7280; padding: 6px 8px; border-radius: 5px; margin-bottom: 2px; cursor: pointer; }
+  .admin-menu.active { background: #431407; color: #fb923c; }
+  .admin-main { flex: 1; background: #0f0f1a; padding: 14px; }
+  .admin-topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .admin-title { font-size: 13px; font-weight: 700; color: #f1f5f9; }
+  .btn-add { background: #1e3a5f; color: #60a5fa; border: 1px solid #2d5a8e; padding: 4px 10px; border-radius: 5px; font-size: 10px; cursor: pointer; }
+  .chapter-row { background: #111827; border: 1px solid #1e293b; border-radius: 6px; padding: 8px 12px; margin-bottom: 6px; display: flex; align-items: center; gap: 10px; }
+  .chapter-icon { font-size: 14px; }
+  .chapter-info { flex: 1; }
+  .chapter-name { font-size: 11px; font-weight: 600; color: #e2e8f0; }
+  .chapter-meta { font-size: 10px; color: #374151; }
+  .chapter-actions { display: flex; gap: 5px; }
+  .btn-sm { padding: 3px 8px; border-radius: 4px; font-size: 10px; cursor: pointer; border: 1px solid; }
+  .btn-edit { background: #1e293b; color: #94a3b8; border-color: #334155; }
+  .btn-del { background: #2d0a0a; color: #f87171; border-color: #7f1d1d; }
+
+  .divider { border: none; border-top: 1px solid #1e293b; margin: 24px 0; }
+</style>
+</head>
+<body>
+
+<h1>📋 IT 维护手册 · UI 预览</h1>
+
+<div class="screens">
+
+  <!-- Screen 1: Password -->
+  <div class="screen-wrap" style="max-width:240px">
+    <div class="screen-label">① 密码入口</div>
+    <div class="screen">
+      <div class="screen-bar">
+        <div class="dot" style="background:#ff5f57"></div>
+        <div class="dot" style="background:#febc2e"></div>
+        <div class="dot" style="background:#28c840"></div>
+        <div class="screen-url">manual.local</div>
+      </div>
+      <div class="pwd-screen">
+        <div class="pwd-logo">⚙️</div>
+        <div class="pwd-title">IT 维护手册</div>
+        <div class="pwd-sub">请输入 4 位访问密码</div>
+        <div class="pwd-dots">
+          <div class="pwd-dot filled"></div>
+          <div class="pwd-dot filled"></div>
+          <div class="pwd-dot filled"></div>
+          <div class="pwd-dot"></div>
+        </div>
+        <div class="pwd-keypad">
+          <div class="pwd-key">1</div><div class="pwd-key">2</div><div class="pwd-key">3</div>
+          <div class="pwd-key">4</div><div class="pwd-key">5</div><div class="pwd-key">6</div>
+          <div class="pwd-key">7</div><div class="pwd-key">8</div><div class="pwd-key">9</div>
+          <div class="pwd-key zero">0</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Screen 2: Reader -->
+  <div class="screen-wrap">
+    <div class="screen-label">② 手册阅读页</div>
+    <div class="screen">
+      <div class="screen-bar">
+        <div class="dot" style="background:#ff5f57"></div>
+        <div class="dot" style="background:#febc2e"></div>
+        <div class="dot" style="background:#28c840"></div>
+        <div class="screen-url">manual.local/manual</div>
+      </div>
+      <div class="reader">
+        <div class="reader-sidebar">
+          <div class="reader-logo">⚙️ IT 手册</div>
+          <div class="reader-section-label">章节</div>
+          <div class="reader-chapter active">🖥 服务器维护</div>
+          <div class="reader-chapter">🌐 网络配置</div>
+          <div class="reader-chapter">📋 日志排查</div>
+          <div class="reader-chapter">💾 备份恢复</div>
+          <div class="reader-chapter">🔐 安全策略</div>
+          <div style="margin-top: auto; padding-top: 12px; border-top: 1px solid #1e293b; margin-top: 16px;">
+            <div style="font-size:10px;color:#374151;cursor:pointer">🔒 退出</div>
+          </div>
+        </div>
+        <div class="reader-main">
+          <div class="reader-breadcrumb">IT 手册 › 服务器维护</div>
+          <div class="reader-h1">服务器维护</div>
+          <div class="reader-meta">最后更新 2026-04-27 · 6 个步骤</div>
+          <div class="reader-progress"><div class="reader-progress-bar"></div></div>
+          <div class="reader-img">🖼 操作截图</div>
+          <div class="reader-step">
+            <div class="reader-step-num">1</div>
+            <div class="reader-step-content">
+              <div class="reader-text"></div>
+              <div class="reader-text w80"></div>
+            </div>
+          </div>
+          <div class="reader-step">
+            <div class="reader-step-num">2</div>
+            <div class="reader-step-content">
+              <div class="reader-text w60"></div>
+            </div>
+          </div>
+          <div class="reader-nav-btn">
+            <div class="btn-nav">← 上一章</div>
+            <div class="btn-nav primary">下一章 →</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Screen 3: Admin -->
+  <div class="screen-wrap">
+    <div class="screen-label">③ 管理后台</div>
+    <div class="screen">
+      <div class="screen-bar">
+        <div class="dot" style="background:#ff5f57"></div>
+        <div class="dot" style="background:#febc2e"></div>
+        <div class="dot" style="background:#28c840"></div>
+        <div class="screen-url">manual.local/admin</div>
+      </div>
+      <div class="admin">
+        <div class="admin-sidebar">
+          <div class="admin-logo">⚙️ 管理后台</div>
+          <div class="admin-menu active">📖 章节管理</div>
+          <div class="admin-menu">🔑 密码设置</div>
+          <div class="admin-menu">⬆️ 图片上传</div>
+        </div>
+        <div class="admin-main">
+          <div class="admin-topbar">
+            <div class="admin-title">章节列表</div>
+            <div class="btn-add">+ 新增章节</div>
+          </div>
+          <div class="chapter-row">
+            <div class="chapter-icon">🖥</div>
+            <div class="chapter-info">
+              <div class="chapter-name">服务器维护</div>
+              <div class="chapter-meta">6 个步骤 · 2 张图片</div>
+            </div>
+            <div class="chapter-actions">
+              <div class="btn-sm btn-edit">编辑</div>
+              <div class="btn-sm btn-del">删除</div>
+            </div>
+          </div>
+          <div class="chapter-row">
+            <div class="chapter-icon">🌐</div>
+            <div class="chapter-info">
+              <div class="chapter-name">网络配置</div>
+              <div class="chapter-meta">4 个步骤 · 1 张图片</div>
+            </div>
+            <div class="chapter-actions">
+              <div class="btn-sm btn-edit">编辑</div>
+              <div class="btn-sm btn-del">删除</div>
+            </div>
+          </div>
+          <div class="chapter-row">
+            <div class="chapter-icon">📋</div>
+            <div class="chapter-info">
+              <div class="chapter-name">日志排查</div>
+              <div class="chapter-meta">8 个步骤 · 3 张图片</div>
+            </div>
+            <div class="chapter-actions">
+              <div class="btn-sm btn-edit">编辑</div>
+              <div class="btn-sm btn-del">删除</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>
