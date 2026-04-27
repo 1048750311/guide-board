@@ -2,58 +2,72 @@
 
 ## 概述
 
-一个供 IT 维护团队内部使用的步骤手册网站。访客输入 4 位 PIN 后进入只读阅读页；管理员通过独立后台管理章节内容和图片。
+供 IT 维护团队内部使用的步骤手册网站，部署在 Vercel。访客输入 4 位 PIN 后进入只读阅读页；管理员通过独立后台管理章节内容和图片。
 
 ---
 
 ## 技术栈
 
-- **后端**: Node.js + Express + better-sqlite3
-- **前端**: Vue 3 + Vite（阅读页 + 管理后台共用一套构建）
-- **存储**: SQLite（章节/步骤内容） + 本地 `uploads/` 文件夹（图片）
-- **认证**: PIN 用 session cookie；Admin 用独立密码 + session
+| 层 | 选型 | 说明 |
+|----|------|------|
+| 框架 | Next.js 14 (App Router) | 前后端一体，Vercel 原生支持 |
+| 数据库 | Vercel Postgres (Neon) | 免费套餐 256MB，serverless 友好 |
+| 图片存储 | Vercel Blob | 免费套餐 1GB，上传/读取简单 |
+| 认证 | iron-session | 轻量 cookie session，无需数据库 |
+| 样式 | Tailwind CSS | 工具类，深色主题容易实现 |
+| ORM | Drizzle ORM | 轻量，与 Vercel Postgres 配合好 |
 
 ---
 
 ## 路由结构
 
+### 页面路由（Next.js App Router）
+
 | 路由 | 说明 |
 |------|------|
-| `GET /` | PIN 输入页（未登录时所有路由重定向到此） |
-| `POST /api/auth/pin` | 验证 4 位 PIN，成功写入 session |
-| `GET /manual` | 手册阅读页（需 PIN session） |
-| `GET /admin` | 管理后台（需 Admin session） |
-| `POST /api/auth/admin` | 管理员登录 |
-| `POST /api/auth/logout` | 退出登录 |
-| `/api/chapters/*` | 章节 CRUD（Admin 权限） |
-| `/api/settings/*` | PIN/Admin 密码修改（Admin 权限） |
-| `/api/upload` | 图片上传（Admin 权限） |
-| `/uploads/:file` | 静态图片访问（需 PIN session） |
+| `/` | PIN 输入页 |
+| `/manual` | 手册阅读页（需 PIN） |
+| `/admin` | 管理后台（需 Admin） |
+| `/admin/login` | 管理员登录页 |
+
+### API 路由（Route Handlers）
+
+| 路由 | 方法 | 说明 |
+|------|------|------|
+| `/api/auth/pin` | POST | 验证 4 位 PIN |
+| `/api/auth/admin` | POST | 管理员登录 |
+| `/api/auth/logout` | POST | 退出登录 |
+| `/api/chapters` | GET / POST | 获取章节列表 / 新增章节 |
+| `/api/chapters/[id]` | PUT / DELETE | 编辑 / 删除章节 |
+| `/api/chapters/[id]/steps` | GET / POST | 获取步骤 / 新增步骤 |
+| `/api/steps/[id]` | PUT / DELETE | 编辑 / 删除步骤 |
+| `/api/upload` | POST | 上传图片到 Vercel Blob |
+| `/api/settings` | GET / PUT | 读取 / 修改 PIN 和 Admin 密码 |
 
 ---
 
-## 数据库 Schema
+## 数据库 Schema（PostgreSQL）
 
 ```sql
 -- 章节
 CREATE TABLE chapters (
-  id        INTEGER PRIMARY KEY AUTOINCREMENT,
-  title     TEXT    NOT NULL,
-  icon      TEXT    DEFAULT '📄',
-  sort      INTEGER DEFAULT 0,
-  created_at TEXT   DEFAULT (datetime('now'))
+  id         SERIAL PRIMARY KEY,
+  title      TEXT    NOT NULL,
+  icon       TEXT    DEFAULT '📄',
+  sort       INTEGER DEFAULT 0,
+  created_at TIMESTAMP DEFAULT now()
 );
 
 -- 步骤（属于某章节）
 CREATE TABLE steps (
-  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  id         SERIAL PRIMARY KEY,
   chapter_id INTEGER NOT NULL REFERENCES chapters(id) ON DELETE CASCADE,
   sort       INTEGER DEFAULT 0,
   content    TEXT    NOT NULL,   -- Markdown 文本
-  image_url  TEXT                -- /uploads/xxx.png 或 null
+  image_url  TEXT                -- Vercel Blob URL 或 null
 );
 
--- 系统配置（PIN、Admin 密码等）
+-- 系统配置（PIN、Admin 密码）
 CREATE TABLE settings (
   key   TEXT PRIMARY KEY,
   value TEXT NOT NULL
@@ -68,8 +82,8 @@ CREATE TABLE settings (
 ### 1. PIN 入口页（`/`）
 - 深色背景，居中数字键盘（1–9 + 0）
 - 4 个圆点显示输入进度
-- 输入满 4 位自动提交，错误时震动动画+清空
-- 通过后跳转 `/manual`
+- 输入满 4 位自动提交，错误时震动动画 + 清空
+- 通过后设置 session cookie，跳转 `/manual`
 
 ### 2. 手册阅读页（`/manual`）
 - 深色主题（背景 `#0d1117`）
@@ -77,30 +91,36 @@ CREATE TABLE settings (
 - **右侧内容区**：
   - 章节标题 + 最后更新时间
   - 进度条（当前章节 / 总章节数）
-  - 步骤列表：编号圆圈 + Markdown 文本 + 可选截图
+  - 步骤列表：编号圆圈 + Markdown 渲染 + 可选截图
   - 上一章 / 下一章导航按钮
-- 图片点击可放大查看
+  - 图片点击放大查看
+- 无 PIN session 时服务端重定向到 `/`
 
-### 3. 管理后台（`/admin`）
-- **左侧菜单**：章节管理 / 密码设置 / 图片上传
+### 3. 管理员登录页（`/admin/login`）
+- 简单的密码输入框 + 登录按钮
+- 错误提示
+
+### 4. 管理后台（`/admin`）
+- **左侧菜单**：章节管理 / 密码设置 / 图片库
 - **章节管理**：
-  - 列表显示所有章节（可拖拽排序）
-  - 新增 / 编辑章节：标题、图标 emoji、步骤列表
-  - 每个步骤：Markdown 文本编辑框 + 图片选择（从已上传图片中选或新上传）
+  - 章节列表（可拖拽排序）
+  - 新增 / 编辑章节：标题、图标 emoji
+  - 步骤编辑器：Markdown 文本框 + 从图片库选图
   - 删除章节（二次确认）
 - **密码设置**：修改访客 PIN（4 位数字）和 Admin 密码
-- **图片上传**：拖拽或点击上传，显示已上传图片列表，支持删除
+- **图片库**：拖拽上传，显示已上传图片，支持删除（从 Vercel Blob 删除）
 
 ---
 
 ## 认证机制
 
-- 使用 `express-session` + 内存 store（单机部署，无需 Redis）
-- PIN session key: `req.session.pinAuth = true`
-- Admin session key: `req.session.adminAuth = true`
-- Admin 同时拥有 PIN 权限
-- Session 过期时间：8 小时
-- PIN 和 Admin 密码均存于 SQLite `settings` 表，明文存储（内网工具，非公网）
+- 使用 `iron-session` 加密 cookie（无需数据库存 session）
+- Cookie key: `bulletin-session`
+- Session 字段：`{ pinAuth: boolean, adminAuth: boolean }`
+- Admin 自动拥有 PIN 权限
+- Session 过期：8 小时
+- PIN 和 Admin 密码存于 PostgreSQL `settings` 表，明文（内网工具）
+- 中间件（`middleware.ts`）保护 `/manual` 和 `/admin` 路由
 
 ---
 
@@ -108,45 +128,62 @@ CREATE TABLE settings (
 
 ```
 bulletin-board/
-├── server/
-│   ├── index.js          # Express 入口
-│   ├── db.js             # SQLite 初始化 + 查询函数
-│   ├── middleware/
-│   │   └── auth.js       # requirePin / requireAdmin 中间件
-│   └── routes/
-│       ├── auth.js       # /api/auth/*
-│       ├── chapters.js   # /api/chapters/*
-│       ├── settings.js   # /api/settings/*
-│       └── upload.js     # /api/upload
-├── web/
-│   ├── src/
-│   │   ├── main.js
-│   │   ├── App.vue
-│   │   ├── router.js     # Vue Router（/, /manual, /admin）
-│   │   ├── api/          # axios 封装
-│   │   └── components/
-│   │       ├── PinPad.vue
-│   │       ├── ManualReader.vue
-│   │       ├── ChapterNav.vue
-│   │       ├── StepList.vue
-│   │       └── admin/
-│   │           ├── ChapterManager.vue
-│   │           ├── ChapterEditor.vue
-│   │           ├── PasswordSettings.vue
-│   │           └── ImageUploader.vue
-│   └── vite.config.js
-├── uploads/              # 上传的图片
-├── data/
-│   └── manual.db         # SQLite 数据库
+├── app/
+│   ├── layout.tsx
+│   ├── page.tsx                  # PIN 入口页
+│   ├── manual/
+│   │   └── page.tsx              # 手册阅读页
+│   ├── admin/
+│   │   ├── login/page.tsx        # 管理员登录
+│   │   └── page.tsx              # 管理后台
+│   └── api/
+│       ├── auth/
+│       │   ├── pin/route.ts
+│       │   ├── admin/route.ts
+│       │   └── logout/route.ts
+│       ├── chapters/
+│       │   ├── route.ts
+│       │   └── [id]/
+│       │       ├── route.ts
+│       │       └── steps/route.ts
+│       ├── steps/[id]/route.ts
+│       ├── upload/route.ts
+│       └── settings/route.ts
+├── components/
+│   ├── PinPad.tsx
+│   ├── ChapterNav.tsx
+│   ├── StepList.tsx
+│   ├── ImageViewer.tsx           # 点击放大
+│   └── admin/
+│       ├── ChapterManager.tsx
+│       ├── ChapterEditor.tsx
+│       ├── StepEditor.tsx
+│       ├── ImageLibrary.tsx
+│       └── PasswordSettings.tsx
+├── lib/
+│   ├── db.ts                     # Drizzle + Vercel Postgres
+│   ├── schema.ts                 # Drizzle schema
+│   ├── session.ts                # iron-session 配置
+│   └── auth.ts                   # requirePin / requireAdmin helpers
+├── middleware.ts                 # 路由保护
+├── tailwind.config.ts
 └── package.json
 ```
 
 ---
 
+## Vercel 部署配置
+
+- 连接 GitHub 仓库，Vercel 自动检测 Next.js
+- 在 Vercel Dashboard 开启 Postgres 和 Blob，自动注入环境变量
+- 需手动设置的环境变量：
+  - `SESSION_SECRET`（32 位随机字符串，用于 iron-session 加密）
+
+---
+
 ## 范围限制（不在本次实现内）
 
-- 多语言支持
-- 用户账号系统（不需要，共享 PIN 即可）
+- 全文搜索
 - 版本历史 / 回滚
-- 全文搜索（可后续加）
 - 移动端专属优化（响应式基本可用即可）
+- 多语言支持
