@@ -9,9 +9,9 @@ export interface SessionData {
 export const sessionOptions = {
   password: process.env.SESSION_SECRET!,
   cookieName: 'bulletin-session',
+  ttl: 60 * 60 * 8, // 8 小时，cookie 和 seal 同步过期
   cookieOptions: {
     secure: process.env.NODE_ENV === 'production',
-    maxAge: 60 * 60 * 8, // 8 小时
     httpOnly: true,
     sameSite: 'lax' as const,
   },
